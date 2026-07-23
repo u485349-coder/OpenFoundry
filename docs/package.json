@@ -1,0 +1,13 @@
+{
+  "name": "@open-foundry/docs",
+  "private": true,
+  "scripts": {
+    "docs:dev": "vitepress dev .",
+    "docs:build": "vitepress build .",
+    "docs:check-foundry-links": "python3 ../tools/check_foundry_doc_links.py migration/foundry-workshop-pipeline-1to1-checklist.md",
+    "docs:preview": "vitepress preview ."
+  },
+  "devDependencies": {
+    "vitepress": "^1.6.4"
+  }
+}

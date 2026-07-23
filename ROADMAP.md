@@ -50,9 +50,9 @@ OpenFoundry aims to deliver **25 core capabilities** that match Palantir Foundry
 | 9 | Object Explorer | `ontology-service` | ✅ Done | Phase 1 |
 | 10 | Auth / RBAC / SSO | `auth-service` | 🚧 In Progress | Phase 2 |
 | 11 | Workflows / Actions | `workflow-service` | ✅ Done | Phase 2 |
-| 12 | Notifications | `notification-service` | ✅ Done | Phase 2 |
+| 12 | Notifications | `notification-alerting-service` | ✅ Done | Phase 2 |
 | 13 | Data Catalog | `dataset-service/catalog` | ✅ Done | Phase 2 |
-| 14 | Data Quality | `dataset-service/quality` | ✅ Done | Phase 2 |
+| 14 | Data Quality | `dataset-quality-service` | ✅ Done | Phase 2 |
 | 15 | Slate/Workshop (App Builder) | `app-builder-service` | ✅ Done | Phase 3 |
 | 16 | ML / Model Management | `ml-service` | ✅ Done | Phase 3 |
 | 17 | AIP (GenAI / LLM / Copilot) | `ai-service` | ✅ Done | Phase 3 |
@@ -169,6 +169,47 @@ Current repo audit: 24 components are shipped. Enterprise auth remains the only 
 - [x] **Pipeline scheduling** — Cron-based pipeline scheduling
 - [x] **Retry & failure handling** — Configurable retry policies, partial re-execution
 - [x] **Dataset branching** — Git-like branches for datasets, branch selector in UI
+- [x] **D1.1.4 Branching parity (5/5)** — full Foundry branching surface
+      ([ADR-0033](docs/architecture/adr/ADR-0033-branching-foundry-parity.md)):
+      P1 unified Branch model · P2 JobSpec + build-branch resolver ·
+      P3 BranchGraph / OpenTransactionBanner / JobSpec icon coloring ·
+      P4 retention worker + markings inheritance + global-branch-service ·
+      P5 BranchCompare + lifecycle timeline + full E2E suite
+- [x] **D1.1.5 Builds parity (5/5)** — full Foundry builds lifecycle
+      ([ADR-0036](docs/architecture/adr/ADR-0036-builds-foundry-parity.md)):
+      P1 BuildState/JobState lifecycle + resolver (cycles + locks + queue) ·
+      P2 parallel JoinSet executor + multi-output atomicity + abort_policy
+      cascade + staleness/force_build · P3 five logic kinds (Sync /
+      Transform / HealthCheck / Analytical / Export) + InputSpec view filters
+      (AT_TIMESTAMP / AT_TRANSACTION / RANGE / INCREMENTAL_SINCE_LAST_BUILD) ·
+      P4 dual `LogSink` (Postgres + broadcast) + SSE/WS endpoints with the
+      doc-compliant 10s heartbeat delay + LiveLogViewer · P5 dedicated
+      `/builds` application (list + detail with Job graph, Live logs,
+      Inputs, Outputs, Audit tabs), outbox `foundry.build.events.v1`,
+      Prometheus metrics, full E2E suite
+- [x] **D1.1.1 Datasets parity (5/5)** — full Foundry datasets surface
+      ([ADR-0034](docs/architecture/adr/ADR-0034-datasets-foundry-parity.md)):
+      P1 schema-per-view · P2 file-format readers + view preview ·
+      P3 backing filesystem (`logical_path → physical_path`) + Files tab ·
+      P4 retention preview + applicable policies · P5 Compare + Open in… ·
+      P6 dataset-quality-service binary, QualityDashboard,
+      Application-reference conformance (cursor pagination + ETag/304 +
+      207 batch + unified error envelope) and full E2E journey
+- [x] **D1.1.3 Media sets parity (5/5)** — full Foundry media-sets surface
+      ([ADR-0039](docs/architecture/adr/ADR-0039-media-sets-architecture.md)):
+      H3 Cedar + markings + audit envelope + cost-meter + 70% coverage gate ·
+      H4 Foundry-style branches with `parent_branch_rid`/`head_transaction_rid`,
+      write modes (modify default / replace transactional-only), 10k cap +
+      merge resolution · H5 `media-transform-runtime-service` + access
+      patterns (RECOMPUTE/PERSIST/CACHE_TTL via moka) + cost meter +
+      Usage UI tab (ECharts) · H6 `MediaReference` as first-class
+      ontology property · H7 DICOM (7th schema, `render_dicom_image_layer`
+      75 cs/GB) + Vertex/Map raster source (`geospatial-tiles` lib +
+      `RasterMediaLayer.svelte`) + SDS scanner (`media-scanner` lib +
+      `PiiTag` taxonomy) + Marketplace export
+      (`MarketplaceArtifact::MediaSet`) + Python incremental transforms
+      (`openfoundry_transforms` SDK with snapshot-on-commit) + empty
+      media set checkpoint round-trip
 
 **Phase 2 exit criteria:**
 > Teams can collaborate with proper auth/RBAC, build dashboards over their data, set up data quality monitoring, automate workflows with approvals, and receive notifications.
@@ -209,7 +250,7 @@ Current repo audit: 24 components are shipped. Enterprise auth remains the only 
 - [x] **LLM gateway** — Multi-provider routing (OpenAI, Anthropic, Ollama/local), load balancing, fallback
 - [x] **Prompt management** — Versioned prompt templates, variable interpolation
 - [x] **RAG pipeline** — Document chunking, embedding generation, semantic retrieval + reranking
-- [x] **Knowledge bases** — Index datasets and ontology into vector store (Qdrant)
+- [x] **Knowledge bases** — Index datasets and ontology into vector store (pgvector; Qdrant se retira por restricción de licencia OSS, sustituto futuro: Vespa Apache-2.0)
 - [x] **AI agents** — Plan → Act → Observe loop, tool calling, task decomposition
 - [x] **Platform copilot** — Natural language → SQL, pipeline suggestions, ontology help
 - [x] **Guardrails** — Output validation, PII detection, toxicity filtering
@@ -384,6 +425,88 @@ Every contribution accelerates the roadmap. Here's where help is most needed:
 | **Phase 2** | Enterprise SSO | Wire SAML sign-in flow, provider validation, and end-to-end login testing |
 
 **Want to contribute?** Check the [issues labeled `help wanted`](https://github.com/open-foundry/open-foundry/labels/help%20wanted) or comment on this roadmap's [tracking issue](#).
+
+---
+
+## 🛡️ Data plane hardening (2026 Q2-Q3)
+
+Sixteen verifiable milestones that consolidate OpenFoundry's data plane
+around the five target planes documented in
+[`docs/architecture/runtime-topology.md`](./docs/architecture/runtime-topology.md)
+(storage, ingestion, compute, control, relational state). Each item is a
+concrete, already-merged change in the monorepo, anchored to one of the
+ADRs 0008–0012 in [`docs/architecture/adr/`](./docs/architecture/adr/).
+
+- [x] **1. ADR-0008 — Single Iceberg REST Catalog (Lakekeeper).** Decision
+  to standardise the lakehouse on Lakekeeper as the only Iceberg REST
+  catalog; tightens `infra/storage-abstraction/README.md`. See
+  [`docs/architecture/adr/ADR-0008-iceberg-rest-catalog-lakekeeper.md`](./docs/architecture/adr/ADR-0008-iceberg-rest-catalog-lakekeeper.md).
+- [x] **2. ADR-0009 — Internal query fabric: DataFusion + Flight SQL.**
+  Service-to-service SQL travels exclusively over Flight SQL P2P;
+  Trino is repositioned as edge BI only. See
+  [`docs/architecture/adr/ADR-0009-internal-query-fabric-datafusion-flightsql.md`](./docs/architecture/adr/ADR-0009-internal-query-fabric-datafusion-flightsql.md).
+- [x] **3. ADR-0010 — CloudNativePG as the single Postgres operator.**
+  All service-owned Postgres instances move to CNPG; HA with synchronous
+  replicas and barman-cloud PITR. See
+  [`docs/architecture/adr/ADR-0010-cnpg-postgres-operator.md`](./docs/architecture/adr/ADR-0010-cnpg-postgres-operator.md).
+- [x] **4. ADR-0011 — Control vs Data bus contract enforcement.** NATS
+  JetStream for control, Kafka for data; `tools/bus-lint/check_bus.py`
+  enforces the contract in CI. See
+  [`docs/architecture/adr/ADR-0011-control-vs-data-bus-contract.md`](./docs/architecture/adr/ADR-0011-control-vs-data-bus-contract.md).
+- [x] **5. ADR-0012 — Data-plane SLOs, SLIs and error budgets.** Latency
+  budgets per layer (Flight SQL, Iceberg scans, Kafka acks, Vespa, NATS)
+  with Prometheus SLIs and freeze policy. See
+  [`docs/architecture/adr/ADR-0012-data-plane-slos.md`](./docs/architecture/adr/ADR-0012-data-plane-slos.md).
+- [x] **6. CloudNativePG operator + cluster templates.** Operator install
+  and nil-safe cluster template under `infra/k8s/platform/manifests/cnpg/` for service-owned
+  Postgres provisioning aligned with ADR-0010.
+- [x] **7. Lakekeeper Iceberg REST Catalog deployment.** Kubernetes
+  manifests under `infra/k8s/platform/manifests/lakekeeper/` materialising the ADR-0008
+  decision; `libs/storage-abstraction/` README tightened accordingly.
+- [x] **8. Rook Ceph: rbd-fast pool + RGW EC 4+2 object store.** Storage
+  plane upgrade in `infra/k8s/platform/manifests/rook/` providing fast block storage and
+  erasure-coded S3 object storage for the lakehouse.
+- [x] **9. Strimzi Kafka rack/zone awareness +
+  `RackAwareReplicaSelector`.** Multi-AZ resilience for the Kafka data
+  plane in `infra/k8s/platform/manifests/strimzi/`.
+- [x] **10. Retired time-series OLAP tier.** The former dedicated
+  time-series storage tier has been removed; current analytics flow
+  through Iceberg / Trino and service-owned Postgres where appropriate.
+- [x] **11. Flink scheduled Iceberg maintenance jobs.** Rewrite, expire
+  snapshots and orphan-file cleanup with HA + RGW checkpoints and
+  documented 7-day / 90-day retention under `infra/k8s/platform/manifests/flink/`.
+- [x] **12. Bus-lint: control vs data bus contract.** Static check in
+  `tools/bus-lint/check_bus.py` wired into CI to block cross-bus
+  regressions implementing ADR-0011.
+- [x] **13. Bus-usage audit (current/target allowlist).** Audit document
+  [`docs/architecture/bus-audit.md`](./docs/architecture/bus-audit.md)
+  splits real `event-bus-data` usage into a current and target allowlist.
+- [x] **14. Trino edge BI removed — superseded by item 17.** ~Trino~
+  was originally repositioned as edge-BI-only; under
+  [`ADR-0014`](./docs/architecture/adr/ADR-0014-retire-trino-flight-sql-only.md)
+  the Trino deployment has been **removed entirely** in favour of a
+  real Apache Arrow Flight SQL server inside `sql-bi-gateway-service`.
+  See item 17 below.
+- [x] **15. ADR-0007 consolidation — Vespa Lite for DX.** Production and
+  DX search both run on Vespa (Vespa Lite single-node for DX);
+  Meilisearch is **already demoted** — it is no longer part of the
+  default DX stack in `infra/docker-compose.yml` /
+  `infra/docker-compose.dev.yml`, and is gated behind the optional
+  `--profile demo` as a first-run demo only. See
+  [`docs/architecture/adr/ADR-0007-search-engine-choice.md`](./docs/architecture/adr/ADR-0007-search-engine-choice.md).
+- [x] **16. Chaos suite for data-plane no-SPOF properties.** Smoke/chaos
+  scenarios under `smoke/` exercising broker failover, Postgres failover
+  and Iceberg catalog availability to assert the no-single-point-of-
+  failure properties of the hardened data plane.
+- [x] **17. ADR-0014 — Retire Trino, single Flight SQL edge gateway.**
+  `sql-bi-gateway-service` is rewritten as a real Apache Arrow Flight
+  SQL server (port `50133`) backed by DataFusion, with per-statement
+  routing to `sql-warehousing-service` (Iceberg), Trino, Vespa and
+  Postgres. Auth, tenant quotas, audit and saved queries are applied
+  uniformly on the Flight SQL surface. The previous Trino edge deployment
+  under `infra/k8s/platform/manifests/trino/` was deleted. Tableau /
+  Superset connect with the Apache Arrow Flight SQL JDBC driver. See
+  [`docs/architecture/adr/ADR-0014-retire-trino-flight-sql-only.md`](./docs/architecture/adr/ADR-0014-retire-trino-flight-sql-only.md).
 
 ---
 

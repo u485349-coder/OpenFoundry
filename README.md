@@ -1,495 +1,219 @@
 <div align="center">
+  <a href="https://github.com/openfoundry/openfoundry-go">
+    <img src="images/logo.png" alt="OpenFoundry" width="240" />
+  </a>
 
-<img src="images/logo.png" alt="OpenFoundry" width="324" />
 
+  **The Open-Source Data Operating System**
 
-### Turn disconnected data into decisions, workflows, and real-world outcomes
+  An open, cloud-native operational data platform for building data products with datasets, ontologies, applications, AI/ML, governance, and observability from one monorepo.
 
-**A unified platform to connect operations, teams, systems, and AI — so your organization can act faster, with less chaos and more confidence.**
+  [![Go CI](https://github.com/openfoundry/openfoundry-go/actions/workflows/openfoundry-go.yml/badge.svg)](https://github.com/openfoundry/openfoundry-go/actions/workflows/openfoundry-go.yml)
+  [![Frontend CI](https://github.com/openfoundry/openfoundry-go/actions/workflows/ci-frontend.yml/badge.svg)](https://github.com/openfoundry/openfoundry-go/actions/workflows/ci-frontend.yml)
+  [![Proto Check](https://github.com/openfoundry/openfoundry-go/actions/workflows/proto-check.yml/badge.svg)](https://github.com/openfoundry/openfoundry-go/actions/workflows/proto-check.yml)
+  [![License: AGPL-3.0-only](https://img.shields.io/badge/License-AGPL--3.0--only-blue.svg)](LICENSE)
 
-[![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
-[![Status](https://img.shields.io/badge/status-active%20development-brightgreen.svg)](#-product-status)
-[![Open Source](https://img.shields.io/badge/open%20source-yes-success.svg)](LICENSE)
-[![Contributions](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
-
-[See what you can build](#-what-you-can-do-with-openfoundry) · [Why teams choose OpenFoundry](#-why-openfoundry) · [Quick start](#-get-started) · [Roadmap](#-roadmap) · [Community](#-community)
-
----
-
-## From fragmented data to coordinated action
-
-OpenFoundry helps organizations bring together data that usually lives in separate systems — operations, logistics, maintenance, finance, planning, analytics, documents, alerts, and more — into one secure, understandable, and usable platform.
-
-**Instead of asking teams to chase spreadsheets, dashboards, emails, tickets, and disconnected software, OpenFoundry gives them one place to:**
-
-- **see what is happening**
-- **understand why it is happening**
-- **decide what to do next**
-- **coordinate action across teams**
-- **track outcomes in real time**
-
+  [Documentation](docs/) · [Architecture](ARCHITECTURE.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Issues](https://github.com/openfoundry/openfoundry-go/issues)
 </div>
 
 ---
 
-## Why OpenFoundry?
-
-Most organizations don’t have a data problem.  
-They have a **coordination problem**.
-
-Their information is spread across too many tools, too many teams, and too many processes:
-
-- operations data in one system
-- planning in another
-- quality issues in another
-- documents in shared drives
-- analytics in dashboards
-- actions in email, chat, and spreadsheets
-
-The result:
-
-- slow decisions
-- duplicated work
-- poor visibility
-- reactive firefighting
-- hard-to-measure outcomes
-
-**OpenFoundry changes that.**
-
-It creates a shared operational layer for your organization so people can work from the same reality — with the right context, the right workflows, and the right permissions.
-
----
-
-## 🚀 What you can do with OpenFoundry
-
-OpenFoundry is designed for teams that deal with **complex operations**, **high coordination costs**, and **critical decisions**.
-
-### Aviation & Industrial Operations
-Connect engineering, maintenance, fleet, supply chain, and operational data in one platform.
-
-With OpenFoundry, teams can:
-
-- detect recurring defects faster
-- understand downstream impact on delays and availability
-- connect maintenance history with live operational context
-- prioritize repairs based on risk and operational urgency
-- coordinate across plants, suppliers, and field teams
-- reduce asset downtime with predictive alerting
-- improve throughput without sacrificing quality
-
-**Example:**  
-A manufacturer or airline can unify maintenance records, parts deliveries, work orders, quality findings, flight operations data, and engineering updates into one shared operating picture.
-
----
-
-### Healthcare & Hospital Operations
-Help clinicians, planners, and operational leaders work from timely, trusted information while protecting sensitive data.
-
-With OpenFoundry, organizations can:
-
-- connect waiting lists, referrals, bed capacity, theatre availability, staffing, and discharge workflows
-- identify blockers in care pathways
-- improve scheduling and resource utilization
-- reduce administrative burden
-- support patient flow and discharge coordination
-- create secure role-based access to sensitive operational and clinical information
-
-**Example:**  
-A healthcare system can combine scheduling, capacity, care pathway, and task-tracking data to help teams move patients through care more efficiently and safely.
-
----
-
-### Insurance, Risk & Resilience
-Turn fragmented internal and external data into a living view of risk.
-
-With OpenFoundry, teams can:
-
-- unify underwriting, claims, exposure, climate, cyber, and portfolio data
-- create a single view of risk across business units
-- operationalize risk models into real workflows
-- shorten analysis cycles from days to minutes
-- help experts investigate, compare, and act on complex scenarios
-- support governance, traceability, and compliance
-
-**Example:**  
-A risk organization can combine portfolio, geospatial, climate, and claims information to build tools that identify exposure patterns, support pricing decisions, and improve resilience planning.
-
----
-
-### Public Sector & Critical Infrastructure
-Support better decisions across agencies, operators, and programs.
-
-With OpenFoundry, organizations can:
-
-- connect siloed systems securely
-- coordinate resources across teams and regions
-- monitor bottlenecks and mission-critical workflows
-- build operational applications without starting from scratch
-- improve transparency and accountability
-- respond faster to disruptions and changing conditions
-
----
-
-## ✨ Why people choose OpenFoundry
-
-### 1. One place to understand what’s going on
-OpenFoundry brings together data from across your organization into a shared operating view.
-
-Not just dashboards.  
-Not just storage.  
-Not just reports.
-
-A place where data becomes **context for action**.
-
----
-
-### 2. Built for real operations, not just analytics
-Many tools help you look at data.  
-Far fewer help people **work with it**, **coordinate around it**, and **make decisions from it**.
-
-OpenFoundry supports operational use cases like:
-
-- triaging issues
-- assigning tasks
-- resolving bottlenecks
-- managing workflows
-- tracking exceptions
-- monitoring live operations
-- following outcomes over time
-
----
-
-### 3. Secure by design
-For organizations in regulated or sensitive environments, governance is not optional.
-
-OpenFoundry is designed to support:
-
-- role-based and attribute-based access controls
-- auditability and traceability
-- environment separation
-- secure collaboration
-- data ownership boundaries
-- policy-aware workflows
-
----
-
-### 4. Flexible enough for complex organizations
-Every organization has a different reality:
-different systems, different processes, different terminology, different constraints.
-
-OpenFoundry is built to adapt to that complexity, instead of forcing you into a one-size-fits-all workflow.
-
----
-
-### 5. Open source, extensible, and self-hostable
-Unlike closed, high-cost enterprise platforms, OpenFoundry is built in the open.
-
-That means you can:
-
-- self-host it
-- extend it
-- integrate it with your systems
-- inspect how it works
-- shape it with your team and community
-
----
-
-## 🧭 What OpenFoundry helps your teams do
-
-### See the full picture
-Bring together data from systems like ERPs, CRMs, data warehouses, operational tools, files, APIs, event streams, and internal applications.
-
-### Build a shared language
-Define your organization’s core concepts — assets, customers, patients, policies, suppliers, work orders, incidents, cases, facilities, flights, shipments, or anything else that matters.
-
-### Understand relationships
-See how people, processes, assets, events, and outcomes connect.
-
-### Spot what matters
-Track anomalies, delays, risks, performance gaps, quality issues, and operational dependencies.
-
-### Coordinate action
-Turn insights into tasks, workflows, reviews, interventions, and decisions.
-
-### Measure impact
-Track whether changes are actually improving reliability, efficiency, throughput, safety, cost, or service quality.
-
----
-
-## 🖼️ What the experience feels like
-
-OpenFoundry is designed to feel less like “using a data stack” and more like **operating your organization with clarity**.
-
-Inside the platform, teams can work with:
-
-- unified operational views
-- live dashboards
-- searchable records and entities
-- data exploration and analysis tools
-- workflow and task management
-- alerts and exception monitoring
-- internal apps built for specific teams
-- AI-assisted investigation and decision support
-
----
-
-## 💡 Example outcomes OpenFoundry can support
-
-These are the kinds of outcomes organizations aim for when they connect data, decisions, and workflows in one place:
-
-### In operations
-- fewer delays
-- fewer avoidable escalations
-- faster root-cause analysis
-- better coordination across teams
-- more predictable throughput
-
-### In maintenance
-- improved asset availability
-- faster issue resolution
-- better prioritization of repair work
-- less unplanned downtime
-
-### In healthcare delivery
-- better visibility into waiting lists and bottlenecks
-- improved scheduling efficiency
-- reduced admin burden
-- smoother discharge and patient flow coordination
-
-### In risk and insurance
-- faster access to complex analytics
-- better risk visibility
-- more consistent decision-making
-- stronger governance and traceability
-
-### In enterprise transformation
-- fewer siloed tools
-- less spreadsheet-driven work
-- stronger cross-functional alignment
-- greater trust in data-driven decisions
-
----
-
-## ❤️ Designed for decision-makers and frontline teams
-
-OpenFoundry is not only for engineers or data specialists.
-
-It is for:
-
-- operations leaders
-- planners
-- analysts
-- clinicians
-- maintenance teams
-- supply chain teams
-- transformation teams
-- executives
-- program managers
-- compliance and governance teams
-
-The goal is simple:
-
-**make complex organizations easier to understand and easier to run**
-
----
-
-## 🔍 What makes OpenFoundry different
-
-| | Traditional BI | Data Warehouse Alone | Closed Enterprise Platforms | OpenFoundry |
-|---|---|---|---|---|
-| Shows metrics | ✅ | ✅ | ✅ | ✅ |
-| Connects many systems | ⚠️ | ✅ | ✅ | ✅ |
-| Supports operational workflows | ❌ | ❌ | ✅ | ✅ |
-| Shared business model / ontology | ❌ | ❌ | ✅ | ✅ |
-| Secure collaboration across teams | ⚠️ | ❌ | ✅ | ✅ |
-| Actionable apps on top of data | ❌ | ❌ | ✅ | ✅ |
-| AI-ready operational context | ⚠️ | ⚠️ | ✅ | ✅ |
-| Self-hostable | ✅ | ✅ | ❌ | ✅ |
-| Open source | ✅ | ✅ | ❌ | ✅ |
-
----
-
-## 🛠️ What’s inside OpenFoundry
-
-OpenFoundry combines multiple capabilities into one platform experience:
-
-### Unified Data Layer
-Bring together structured and unstructured data from across your organization.
-
-### Operational Knowledge Model
-Define the objects, entities, processes, and relationships that matter to your business.
-
-### Analytics & Exploration
-Search, query, investigate, compare, and understand what is happening.
-
-### Workflow & Tasking
-Move from insight to execution with operational workflows.
-
-### Internal Apps
-Build focused applications for specific teams and use cases.
-
-### AI & Copilot
-Use AI to explore data, summarize context, assist workflows, and support decisions.
-
-### Governance & Security
-Control access, trace actions, and manage sensitive environments responsibly.
-
----
-
-## 📌 Product status
-
-OpenFoundry is in **active development**.
-
-Today, the project is focused on building the foundation for a powerful open data operations platform, including:
-
-- core platform architecture
-- data services
-- workflow orchestration
-- ontology and semantic modeling
-- analytics infrastructure
-- application framework
-- security and governance foundations
-
-### Current focus
-- strong platform core
-- excellent developer and operator experience
-- modular services
-- production-minded architecture
-- progressive delivery of end-user capabilities
-
-### Direction
-Our goal is to make OpenFoundry the leading **open-source platform for operational intelligence** — giving organizations the ability to build powerful, secure, data-driven workflows without vendor lock-in.
-
----
-
-## 🎯 Who OpenFoundry is for
-
-OpenFoundry is especially relevant if your organization says things like:
-
-- “We have the data, but not the visibility.”
-- “Every team sees a different version of reality.”
-- “We spend too much time reconciling spreadsheets and systems.”
-- “We can analyze problems, but acting on them is too slow.”
-- “Important workflows depend on people manually stitching tools together.”
-- “We need security and governance, but we also need agility.”
-- “We want enterprise-grade capabilities without being locked into a black box.”
-
-If that sounds familiar, OpenFoundry is for you.
-
----
-
-## ⚡ Get started
-
-### For curious users
-If you want to explore what OpenFoundry can become:
-
-- read the roadmap
-- follow the project
-- join the community
-- star the repository
-
-### For contributors
-If you want to help build OpenFoundry:
-
-1. Clone the repository
-2. Follow the development setup
-3. Explore open issues
-4. Contribute code, docs, design, or feedback
-
-```bash
-git clone https://github.com/open-foundry/open-foundry.git
-cd open-foundry
-cp .env.example .env
+OpenFoundry is an open-source operational data platform inspired by the capability model of Palantir Foundry, implemented as auditable, extensible software. It combines **42 Go microservices**, **33 shared libraries**, Protobuf/OpenAPI contracts, generated SDKs, a **React 19 + Vite + TypeScript** web console, and declarative infrastructure for Kubernetes.
+
+The goal is to provide a reproducible foundation for teams that need to connect sources, version datasets, model an ontology, expose APIs, automate workflows, govern access, and operate analytical or AI workloads with end-to-end traceability.
+
+> **Working with this codebase as an AI agent?** Start at [`CLAUDE.md`](CLAUDE.md). It is the canonical onboarding guide for commands, conventions, security-critical zones, and what not to read by default.
+
+## Features & Status
+
+- **Cloud-native architecture:** small Go services, one entrypoint per service, and delivery through Helm, ArgoCD, and Terraform.
+- **Ontology at the core:** object types, actions, functions, object views, lineage, and stable contracts for building applications on operational data.
+- **Contracts first:** Protobuf as the source of truth, generated OpenAPI, and synchronized TypeScript, Python, and Java SDKs.
+- **Integrated governance:** authentication, authorization, Cedar policies, audit, tenancy, SSO/MFA, and egress controls.
+- **Observability by default:** `/healthz`, `/metrics`, Prometheus, Grafana, Mimir, structured logs, and OTel traces.
+- **Developer platform:** CLI tooling, SDK generation, service templates, VitePress docs, and unit/integration test paths.
+
+| Capability | Status | Capability | Status |
+| :-- | :-- | :-- | :-- |
+| **Datasets & versioning** | ✅ Available | **Ontology services** | ✅ Available |
+| **React web console** | ✅ Available | **Generated SDKs** | ✅ Available |
+| **Protobuf/OpenAPI contracts** | ✅ Available | **AuthN/AuthZ foundations** | ✅ Available |
+| **Observability stack** | ✅ Available | **Helm/ArgoCD delivery** | ✅ Available |
+| **Kafka/NATS integrations** | ✅ Available | **Lakehouse/Iceberg paths** | Under active development |
+| **AI/agent runtime services** | Under active development | **Production hardening** | In progress |
+
+## OpenFoundry vs closed data platforms
+
+| Area | OpenFoundry | Closed platforms |
+| :-- | :-- | :-- |
+| **Control** | Auditable code, contracts, and infrastructure in one monorepo. | Strong provider dependency and less implementation visibility. |
+| **Extensibility** | Services, libraries, SDKs, and docs can evolve with your needs. | Extensions are limited by external APIs and vendor roadmaps. |
+| **Deployment** | Kubernetes, Helm, ArgoCD, Terraform, and Compose for reproducible environments. | Usually SaaS or managed deployments with less operational control. |
+| **Governance** | Policies, audit, and tenancy live beside the platform code. | Governance is coupled to the product and its commercial boundaries. |
+| **Developer workflow** | Standard Go, TypeScript, Python, Java, Protobuf, and Makefile workflows. | Proprietary tooling or local workflows that are harder to automate. |
+
+## Quickstart
+
+### 1. Clone the repository
+
+```sh
+git clone https://github.com/openfoundry/openfoundry-go.git
+cd openfoundry-go
 ```
 
-Then follow the developer setup in:
-- [CONTRIBUTING.md](CONTRIBUTING.md)
-- [ARCHITECTURE.md](ARCHITECTURE.md)
+### 2. Install development tools
 
----
+```sh
+make tools
+```
 
-## 🗺️ Roadmap
+This installs the Go tools used by the monorepo into `./bin`, including `buf`, `golangci-lint`, `sqlc`, and `gofumpt`.
 
-OpenFoundry is being built in phases.
+### 3. Run the main local gate
 
-### Phase 1 — Foundation
-Core platform services, identity, ontology, data layer, workflows, and platform foundations.
+```sh
+make ci
+```
 
-### Phase 2 — Operational Visibility
-Dashboards, search, quality, catalog, monitoring, and richer coordination experiences.
+`make ci` runs tidy, vet, lint, contract checks, and unit tests. For faster iteration, use:
 
-### Phase 3 — Operational Applications
-Apps, team workflows, low-code building blocks, and domain-specific use cases.
+```sh
+make test
+make build
+make contracts-check
+```
 
-### Phase 4 — Intelligence
-AI assistance, advanced analytics, predictive workflows, and more automation.
+### 4. Start the frontend
 
-### Phase 5 — Ecosystem
-Plugins, extensions, partner integrations, templates, and broader community contributions.
+```sh
+pnpm install
+pnpm --filter @open-foundry/web dev
+```
 
-For more detail, see [ROADMAP.md](ROADMAP.md).
+The web application lives in [`apps/web/`](apps/web/) and uses React 19, Vite, and TypeScript.
 
----
+### 5. Start local dependencies with Compose
 
-## 🤝 Contributing
+```sh
+docker compose -f infra/compose/docker-compose.yml up -d
+```
 
-We’re building OpenFoundry as an open platform for people who believe critical operational software should be:
+For development, there is also:
 
-- understandable
-- extensible
-- secure
-- collaborative
-- open
+```sh
+docker compose -f infra/compose/docker-compose.dev.yml up -d
+```
 
-We welcome contributions across:
+### 6. Deploy to Kubernetes
 
-- product thinking
-- UX and design
-- documentation
-- frontend
-- backend
-- infrastructure
-- testing
-- examples
-- integrations
+```sh
+make gitops-bootstrap
+make gitops-status
+```
 
-Start here: [CONTRIBUTING.md](CONTRIBUTING.md)
+Delivery assets live in [`infra/`](infra/): Helm charts, ArgoCD apps, Terraform, Compose, and operational runbooks.
 
----
+## Repository layout
 
-## 🔐 Security
+```text
+openfoundry-go/
+├── apps/web/         React 19 + Vite + TypeScript frontend
+├── services/         Go microservices; copy services/template/ for new services
+├── libs/             Shared Go packages for auth, observability, kernels and more
+├── proto/            Protobuf source of truth; Go generated into libs/proto-gen/
+├── sdks/             Generated TypeScript, Python and Java SDKs
+├── infra/            Helm, ArgoCD, Terraform, Compose and operational runbooks
+├── docs/             VitePress capability-oriented documentation site
+├── tools/            CLIs and lint/helper tools
+├── images/           Project branding assets, including this README logo
+├── go.mod            Single Go module for the entire monorepo
+└── Makefile          Canonical local task runner
+```
 
-We take security seriously, especially for organizations operating in sensitive, regulated, or mission-critical environments.
+Per-service shape:
 
-Please review [SECURITY.md](SECURITY.md) for vulnerability reporting and security practices.
+```text
+services/<svc>/
+  cmd/<svc>/main.go          entrypoint
+  internal/server/           chi router (/healthz, /metrics, /api)
+  internal/handlers/         HTTP handlers
+  internal/domain/           pure logic
+  internal/repo/             data access, sqlc-generated when relevant
+  internal/repo/migrations/  goose-style SQL migrations
+  internal/models/           wire types
+  internal/config/           koanf-backed config
+```
 
----
+## Why a single Go module?
 
-## 🌍 Open source, with enterprise ambition
+OpenFoundry uses a single Go module (`go.mod` at the root) instead of a multi-module `go.work` setup because it:
 
-OpenFoundry is open source because we believe the future of operational intelligence should not belong only to closed, high-cost platforms.
+- Keeps `libs/` and `services/` synchronized without version drift.
+- Simplifies dependency resolution, caching, and builds.
+- Makes contract generation and compatibility tests more direct.
+- Follows a familiar pattern for large infrastructure monorepos.
 
-The most important organizations in the world — in healthcare, industry, logistics, public infrastructure, energy, and finance — need trustworthy software to connect data to action.
+Splitting specific services into their own modules remains possible if the project needs it.
 
-We want OpenFoundry to help make that possible.
+## Day-to-day commands
 
----
+Run these commands from the repository root:
 
-## 💬 Community
+```sh
+make help              # list available targets
+make tools             # install tools into ./bin
+make ci                # tidy + vet + lint + contracts-check + test
+make test              # unit tests with race detector and coverage
+make test-integration  # tests with the integration build tag; requires Docker
+make gen               # regenerate proto Go, sqlc, OpenAPI, and SDKs
+make contracts-check   # verify OpenAPI and SDK drift
+make build             # compile all packages
+make build-services    # compile one binary per service into ./bin/
+make lint              # golangci-lint
+make fmt               # gofumpt + gci
+```
 
-- Join the discussion
-- Share use cases
-- Suggest improvements
-- Help shape the roadmap
+Frontend:
 
-If OpenFoundry resonates with you, give the project a ⭐
+```sh
+pnpm --filter @open-foundry/web dev
+pnpm --filter @open-foundry/web check
+pnpm --filter @open-foundry/web test
+```
 
-It helps more people discover it — and helps us keep building.
+## Documentation
 
----
+- [`docs/`](docs/) — capability-oriented technical documentation.
+- [`docs/index.md`](docs/index.md) — VitePress site entrypoint.
+- [`ARCHITECTURE.md`](ARCHITECTURE.md) — high-level architecture overview.
+- [`docs/architecture/adr/`](docs/architecture/adr/) — dated architectural decisions.
+- [`CLAUDE.md`](CLAUDE.md) — concise onboarding for AI agents.
+- [`CONTRIBUTING.md`](CONTRIBUTING.md) — PR process, RFC requirements, and DCO policy.
+- [`SECURITY.md`](SECURITY.md) — how to report vulnerabilities.
 
-## 📄 License
+## Wire-compatibility invariants
 
-OpenFoundry is licensed under the [Apache License 2.0](LICENSE).
+Some contracts are pinned by golden tests and must not change without an explicit migration:
 
-</div>
+- `/healthz` payload shape (`status`, `service`, `version`, `timestamp`).
+- JWT claim names and JSON tags.
+- Dataset RID format: `ri.foundry.main.dataset.<uuid-v7>`.
+- Transaction state/type tokens: `open|committed|aborted` and `snapshot|append|update|delete`.
+- Marking source and schema field type discriminators.
+- Media reference camelCase keys (`mediaSetRid`, `mediaItemRid`, `branch`, `schema`).
+
+## Getting help
+
+- Open a bug report or feature request in [GitHub Issues](https://github.com/openfoundry/openfoundry-go/issues).
+- Review the documentation in [`docs/`](docs/) before changing services or contracts.
+- For new capabilities, start from [`services/template/`](services/template/) and the existing ADRs.
+
+## Contributing
+
+Contributions are welcome. See [`CONTRIBUTING.md`](CONTRIBUTING.md) for the PR process, RFC requirements, and DCO policy. Security reports follow [`SECURITY.md`](SECURITY.md).
+
+## License
+
+OpenFoundry is licensed under **AGPL-3.0-only**. See [`LICENSE`](LICENSE).
+
+

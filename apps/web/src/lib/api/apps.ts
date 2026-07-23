@@ -14,11 +14,118 @@ export interface AppTheme {
 }
 
 export interface AppSettings {
+	schema_version?: string;
 	home_page_id: string | null;
 	navigation_style: string;
 	max_width: string;
 	show_branding: boolean;
 	custom_css: string | null;
+	workshop_variables?: WorkshopVariableDefinition[];
+	runtime_metadata?: AppRuntimeMetadata;
+	builder_experience: string;
+	ontology_source_type_id: string | null;
+	object_set_variables: AppObjectSetVariable[];
+	consumer_mode: ConsumerModeSettings;
+	interactive_workshop: WorkshopInteractiveSettings;
+	workshop_header: WorkshopHeaderSettings;
+	slate: SlateSettings;
+}
+
+export interface AppRuntimeMetadata {
+	schema_version: string;
+	public_slug: string;
+	runtime_mode: string;
+	status: string;
+	home_page_id?: string;
+}
+
+export interface AppObjectSetVariable {
+	id: string;
+	name: string;
+	object_set_id: string | null;
+	object_type_id: string | null;
+}
+
+export interface WorkshopVariableDefinition {
+	id: string;
+	kind: string;
+	name: string;
+	object_type_id?: string;
+	object_set_id?: string;
+	saved_object_set_id?: string;
+	source_widget_id?: string;
+	source_variable_id?: string;
+	filter_variable_id?: string;
+	static_filter?: Record<string, unknown>;
+	static_filters?: Array<Record<string, unknown>>;
+	default_value?: unknown;
+	metadata?: Record<string, unknown>;
+}
+
+export interface ConsumerModeSettings {
+	enabled: boolean;
+	allow_guest_access: boolean;
+	portal_title: string | null;
+	portal_subtitle: string | null;
+	primary_cta_label: string | null;
+	primary_cta_url: string | null;
+}
+
+export interface WorkshopScenarioPreset {
+	id: string;
+	label: string;
+	description: string | null;
+	parameters: Record<string, string>;
+	prompt_template: string | null;
+}
+
+export interface WorkshopInteractiveSettings {
+	enabled: boolean;
+	title: string | null;
+	subtitle: string | null;
+	briefing_template: string | null;
+	primary_scenario_widget_id: string | null;
+	primary_agent_widget_id: string | null;
+	suggested_questions: string[];
+	scenario_presets: WorkshopScenarioPreset[];
+}
+
+export interface WorkshopHeaderSettings {
+	title: string | null;
+	icon: string | null;
+	color: string | null;
+}
+
+export interface SlateSettings {
+	enabled: boolean;
+	framework: string;
+	package_name: string;
+	entry_file: string;
+	sdk_import: string;
+	workspace: SlateWorkspaceSettings;
+	quiver_embed: QuiverEmbedSettings;
+}
+
+export interface SlateWorkspaceSettings {
+	enabled: boolean;
+	repository_id: string | null;
+	layout: string;
+	runtime: string;
+	dev_command: string;
+	preview_command: string;
+	files: SlatePackageFile[];
+}
+
+export interface QuiverEmbedSettings {
+	enabled: boolean;
+	primary_type_id: string | null;
+	secondary_type_id: string | null;
+	join_field: string | null;
+	secondary_join_field: string | null;
+	date_field: string | null;
+	metric_field: string | null;
+	group_field: string | null;
+	selected_group: string | null;
 }
 
 export interface AppWidgetPosition {
@@ -46,6 +153,14 @@ export interface WidgetEvent {
 	config: Record<string, unknown>;
 }
 
+export interface WorkshopAction {
+	id: string;
+	kind: string;
+	action_type_id?: string | null;
+	label?: string | null;
+	config?: Record<string, unknown>;
+}
+
 export interface AppWidget {
 	id: string;
 	widget_type: string;
@@ -53,9 +168,13 @@ export interface AppWidget {
 	description: string;
 	position: AppWidgetPosition;
 	props: Record<string, unknown>;
+	config?: Record<string, unknown>;
 	binding?: WidgetBinding | null;
+	bindings?: WidgetBinding[];
 	events: WidgetEvent[];
+	actions?: WorkshopAction[];
 	children: AppWidget[];
+	runtime_metadata?: Record<string, unknown>;
 }
 
 export interface PageLayout {
@@ -63,6 +182,34 @@ export interface PageLayout {
 	columns: number;
 	gap: string;
 	max_width: string;
+	direction?: string;
+	scrollable?: boolean;
+}
+
+export interface AppSection {
+	id: string;
+	title?: string;
+	description?: string;
+	layout: PageLayout;
+	widgets?: AppWidget[];
+	sections?: AppSection[];
+	visible?: boolean;
+	props?: Record<string, unknown>;
+	events?: WidgetEvent[];
+	actions?: WorkshopAction[];
+}
+
+export interface AppOverlay {
+	id: string;
+	name: string;
+	overlay_type: 'drawer' | 'modal' | string;
+	visible_variable_id?: string;
+	layout: PageLayout;
+	sections?: AppSection[];
+	widgets?: AppWidget[];
+	props?: Record<string, unknown>;
+	events?: WidgetEvent[];
+	actions?: WorkshopAction[];
 }
 
 export interface AppPage {
@@ -72,7 +219,10 @@ export interface AppPage {
 	description: string;
 	layout: PageLayout;
 	widgets: AppWidget[];
+	sections?: AppSection[];
+	overlays?: AppOverlay[];
 	visible: boolean;
+	runtime_metadata?: Record<string, unknown>;
 }
 
 export interface AppDefinition {
@@ -141,11 +291,44 @@ export interface WidgetDefaultSize {
 	height: number;
 }
 
+export interface WidgetCatalogVariable {
+	id: string;
+	kind: string;
+	label: string;
+	description: string;
+	required: boolean;
+}
+
+export interface WidgetCatalogEvent {
+	name: string;
+	label: string;
+	description: string;
+	action_kinds: string[];
+	payload_schema?: Record<string, unknown>;
+}
+
+export interface WidgetCatalogDisplay {
+	icon: string;
+	accent: string;
+	tags: string[];
+	sort_order: number;
+	preferred_chrome: string;
+}
+
 export interface WidgetCatalogItem {
+	catalog_version?: string;
+	schema_version?: string;
 	widget_type: string;
+	widget_kind?: string;
 	label: string;
 	description: string;
 	category: string;
+	config_schema?: Record<string, unknown>;
+	input_variables?: WidgetCatalogVariable[];
+	output_variables?: WidgetCatalogVariable[];
+	events?: WidgetCatalogEvent[];
+	permissions?: string[];
+	display?: WidgetCatalogDisplay;
 	default_props: Record<string, unknown>;
 	default_size: WidgetDefaultSize;
 	supported_bindings: string[];
@@ -156,6 +339,9 @@ export interface AppPreviewResponse {
 	app: AppDefinition;
 	widget_catalog: WidgetCatalogItem[];
 	embed: AppEmbedInfo;
+	preview_mode?: 'draft' | string;
+	published_version_id?: string | null;
+	draft_updated_at?: string;
 }
 
 export interface PublishedAppResponse {
@@ -165,7 +351,42 @@ export interface PublishedAppResponse {
 	published_at: string;
 }
 
+export interface SlatePackageFile {
+	path: string;
+	language: string;
+	content: string;
+}
+
+export interface SlatePackageResponse {
+	app_id: string;
+	app_slug: string;
+	framework: string;
+	package_name: string;
+	entry_file: string;
+	sdk_import: string;
+	files: SlatePackageFile[];
+}
+
+export interface ImportSlatePackageParams {
+	package_name?: string | null;
+	entry_file?: string | null;
+	sdk_import?: string | null;
+	framework?: string | null;
+	repository_id?: string | null;
+	layout?: string | null;
+	runtime?: string | null;
+	dev_command?: string | null;
+	preview_command?: string | null;
+	files: SlatePackageFile[];
+}
+
+export interface SlateRoundTripResponse {
+	app: AppDefinition;
+	slate_package: SlatePackageResponse;
+}
+
 export interface AppVersionSnapshot {
+	schema_version?: string;
 	name: string;
 	slug: string;
 	description: string;
@@ -216,6 +437,12 @@ export interface UpdateAppParams {
 
 export interface PublishAppParams {
 	notes?: string;
+	changelog?: string;
+}
+
+export interface PromoteAppVersionParams {
+	notes?: string;
+	changelog?: string;
 }
 
 export function listApps(params?: { page?: number; per_page?: number; search?: string; status?: string }) {
@@ -272,12 +499,24 @@ export function previewApp(id: string) {
 	return api.get<AppPreviewResponse>(`/apps/${id}/preview`);
 }
 
+export function getSlatePackage(id: string) {
+	return api.get<SlatePackageResponse>(`/apps/${id}/slate-package`);
+}
+
+export function importSlatePackage(id: string, body: ImportSlatePackageParams) {
+	return api.post<SlateRoundTripResponse>(`/apps/${id}/slate-package`, body);
+}
+
 export function listAppVersions(appId: string) {
 	return api.get<AppVersionListResponse>(`/apps/${appId}/versions`);
 }
 
 export function publishApp(appId: string, body: PublishAppParams = {}) {
 	return api.post<AppVersion>(`/apps/${appId}/publish`, body);
+}
+
+export function promoteAppVersion(appId: string, versionId: string, body: PromoteAppVersionParams = {}) {
+	return api.post<AppVersion>(`/apps/${appId}/versions/${versionId}/promote`, body);
 }
 
 export function getPublishedApp(slug: string) {

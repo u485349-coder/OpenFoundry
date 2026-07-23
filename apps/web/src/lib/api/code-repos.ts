@@ -144,6 +144,13 @@ export interface MergeRequestDetail {
 	thread_count: number;
 }
 
+export interface MergeRequestMergeResult {
+	merge_request: MergeRequestDefinition;
+	merge_commit_sha: string;
+	target_branch: string;
+	ci_run: CiRun | null;
+}
+
 export function getOverview() {
 	return api.get<RepositoryOverview>('/code-repos/overview');
 }
@@ -206,6 +213,11 @@ export function createCommit(
 		author_name: string;
 		additions?: number;
 		deletions?: number;
+		files?: Array<{
+			path: string;
+			content?: string;
+			delete?: boolean;
+		}>;
 	},
 ) {
 	return api.post<CommitDefinition>(`/code-repos/repositories/${repositoryId}/commits`, body);
@@ -269,6 +281,10 @@ export function updateMergeRequest(
 	}>,
 ) {
 	return api.patch<MergeRequestDefinition>(`/code-repos/merge-requests/${id}`, body);
+}
+
+export function mergeMergeRequest(id: string, body?: { merged_by?: string }) {
+	return api.post<MergeRequestMergeResult>(`/code-repos/merge-requests/${id}/merge`, body ?? {});
 }
 
 export function listComments(id: string) {

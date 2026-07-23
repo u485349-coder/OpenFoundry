@@ -1,36 +1,5 @@
 import api from './client';
 
-export interface LoginRequest {
-  email: string;
-  password: string;
-}
-
-export interface RegisterRequest {
-  email: string;
-  password: string;
-  name: string;
-}
-
-export interface TokenResponse {
-  access_token: string;
-  refresh_token: string;
-  token_type: string;
-  expires_in: number;
-}
-
-export interface AuthenticatedResponse extends TokenResponse {
-  status: 'authenticated';
-}
-
-export interface MfaRequiredResponse {
-  status: 'mfa_required';
-  challenge_token: string;
-  methods: string[];
-  expires_in: number;
-}
-
-export type LoginResponse = AuthenticatedResponse | MfaRequiredResponse;
-
 export interface UserProfile {
   id: string;
   email: string;
@@ -45,6 +14,58 @@ export interface UserProfile {
   mfa_enforced: boolean;
   auth_source: string;
   created_at: string;
+}
+
+export interface TokenResponse {
+  access_token: string;
+  refresh_token: string;
+  token_type: string;
+  expires_in: number;
+}
+
+export interface LoginRequest {
+  email: string;
+  password: string;
+}
+
+export interface RegisterRequest {
+  name: string;
+  email: string;
+  password: string;
+}
+
+export interface BootstrapStatusResponse {
+  requires_initial_admin: boolean;
+}
+
+export interface AuthenticatedResponse extends TokenResponse {
+  status: 'authenticated';
+}
+
+export interface MfaRequiredResponse {
+  status: 'mfa_required';
+  challenge_token: string;
+  expires_in: number;
+  methods?: string[];
+}
+
+export type LoginResponse = AuthenticatedResponse | MfaRequiredResponse;
+
+export interface CompleteMfaLoginRequest {
+  challenge_token: string;
+  code?: string;
+  recovery_code?: string;
+}
+
+export interface PublicSsoProvider {
+  id: string;
+  slug: string;
+  name: string;
+  provider_type: string;
+}
+
+export interface StartSsoLoginResponse {
+  authorization_url: string;
 }
 
 export interface PermissionRecord {
@@ -89,11 +110,49 @@ export interface PolicyRecord {
   updated_at: string;
 }
 
+export interface RestrictedViewEvaluation {
+  id: string;
+  name: string;
+  row_filter: string | null;
+  hidden_columns: string[];
+  allowed_org_ids: string[];
+  allowed_markings: string[];
+  consumer_mode_enabled: boolean;
+  allow_guest_access: boolean;
+}
+
 export interface PolicyEvaluationResult {
   allowed: boolean;
   matched_policy_ids: string[];
   deny_policy_ids: string[];
   row_filter: string | null;
+  hidden_columns: string[];
+  matched_restricted_view_ids: string[];
+  restricted_views: RestrictedViewEvaluation[];
+  deny_reasons: string[];
+  allowed_org_ids: string[];
+  allowed_markings: string[];
+  effective_clearance: string | null;
+  consumer_mode: boolean;
+}
+
+export interface RestrictedViewRecord {
+  id: string;
+  name: string;
+  description: string | null;
+  resource: string;
+  action: string;
+  conditions: Record<string, unknown>;
+  row_filter: string | null;
+  hidden_columns: string[];
+  allowed_org_ids: string[];
+  allowed_markings: string[];
+  consumer_mode_enabled: boolean;
+  allow_guest_access: boolean;
+  enabled: boolean;
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
 }
 
 export interface ApiKeyRecord {
@@ -130,13 +189,6 @@ export interface MfaEnrollmentResponse {
   otpauth_uri: string;
 }
 
-export interface PublicSsoProvider {
-  id: string;
-  slug: string;
-  name: string;
-  provider_type: string;
-}
-
 export interface SsoProviderRecord {
   id: string;
   slug: string;
@@ -158,8 +210,12 @@ export interface SsoProviderRecord {
   updated_at: string;
 }
 
-export interface StartSsoLoginResponse {
-  authorization_url: string;
+export function getMe() {
+  return api.get<UserProfile>('/users/me');
+}
+
+export function refreshToken(refresh_token: string) {
+  return api.post<TokenResponse>('/auth/refresh', { refresh_token });
 }
 
 export function login(data: LoginRequest) {
@@ -170,51 +226,80 @@ export function register(data: RegisterRequest) {
   return api.post<{ id: string; email: string; name: string }>('/auth/register', data);
 }
 
-export function refreshToken(refresh_token: string) {
-  return api.post<TokenResponse>('/auth/refresh', { refresh_token });
+export function getBootstrapStatus() {
+  return api.get<BootstrapStatusResponse>('/auth/bootstrap-status');
 }
 
-export function getMe() {
-  return api.get<UserProfile>('/users/me');
+export function completeMfaLogin(data: CompleteMfaLoginRequest) {
+  return api.post<AuthenticatedResponse>('/auth/mfa/totp/complete-login', data);
 }
 
-export function completeMfaLogin(data: { challenge_token: string; code: string }) {
-  return api.post<TokenResponse>('/auth/mfa/complete', data);
+type SsoProviderListResponse =
+  | PublicSsoProvider[]
+  | {
+      providers: Array<{
+        id?: string;
+        slug?: string;
+        name: string;
+        kind?: string;
+        provider_type?: string;
+      }>;
+    };
+
+function normalizePublicSsoProviders(resp: SsoProviderListResponse): PublicSsoProvider[] {
+  const providers = Array.isArray(resp) ? resp : resp.providers;
+  return providers.map((provider) => {
+    const slug = provider.slug ?? provider.name.toLowerCase();
+    const providerKind = 'kind' in provider ? provider.kind : undefined;
+    return {
+      id: provider.id ?? slug,
+      slug,
+      name: provider.name,
+      provider_type: provider.provider_type ?? providerKind ?? 'sso',
+    };
+  });
 }
 
-export function getMfaStatus() {
-  return api.get<MfaStatusResponse>('/auth/mfa');
+export async function listPublicSsoProviders() {
+  const resp = await api.get<SsoProviderListResponse>('/auth/sso/providers');
+  return normalizePublicSsoProviders(resp);
 }
 
-export function enrollMfa() {
-  return api.post<MfaEnrollmentResponse>('/auth/mfa/enroll', {});
+export function buildSsoStartUrl(slug: string, redirectAfter?: string) {
+  const query = new URLSearchParams();
+  if (redirectAfter) query.set('redirect_after', redirectAfter);
+  const qs = query.toString();
+  return `/api/v1/auth/sso/${encodeURIComponent(slug)}/start${qs ? `?${qs}` : ''}`;
 }
 
-export function verifyMfaSetup(data: { code: string }) {
-  return api.post<{ enabled: boolean }>('/auth/mfa/verify', data);
+export function startSsoLogin(slug: string, redirectAfter?: string) {
+  const query = new URLSearchParams();
+  if (redirectAfter) query.set('redirect_after', redirectAfter);
+  const qs = query.toString();
+  return api.get<StartSsoLoginResponse>(`/auth/sso/providers/${slug}/start${qs ? `?${qs}` : ''}`);
 }
 
-export function disableMfa(data: { code: string }) {
-  return api.fetch<void>('/auth/mfa', { method: 'DELETE', body: data });
-}
-
-export function listPublicSsoProviders() {
-  return api.get<PublicSsoProvider[]>('/auth/sso/providers/public');
-}
-
-export function startSsoLogin(slug: string) {
-  return api.get<StartSsoLoginResponse>(`/auth/sso/providers/${slug}/start`);
-}
-
-export function completeSsoLogin(data: { code: string; state: string }) {
+export function completeSsoLogin(data: {
+  code?: string;
+  state?: string;
+  saml_response?: string;
+  relay_state?: string;
+}) {
   return api.post<LoginResponse>('/auth/sso/callback', data);
 }
 
-export function listUsers() {
-  return api.get<UserProfile[]>('/users');
+export function listUsers(params?: { q?: string; limit?: number }) {
+  const query = new URLSearchParams();
+  if (params?.q) query.set('q', params.q);
+  if (params?.limit !== undefined) query.set('limit', String(params.limit));
+  const qs = query.toString();
+  return api.get<UserProfile[]>(`/users${qs ? `?${qs}` : ''}`);
 }
 
-export function updateUser(userId: string, data: Partial<Pick<UserProfile, 'name' | 'organization_id' | 'attributes' | 'mfa_enforced' | 'is_active'>>) {
+export function updateUser(
+  userId: string,
+  data: Partial<Pick<UserProfile, 'name' | 'organization_id' | 'attributes' | 'mfa_enforced' | 'is_active'>>,
+) {
   return api.patch<UserProfile>(`/users/${userId}`, data);
 }
 
@@ -226,20 +311,12 @@ export function listPermissions() {
   return api.get<PermissionRecord[]>('/permissions');
 }
 
-export function createPermission(data: { resource: string; action: string; description?: string | null }) {
-  return api.post<PermissionRecord>('/permissions', data);
-}
-
 export function listRoles() {
   return api.get<RoleRecord[]>('/roles');
 }
 
 export function createRole(data: { name: string; description?: string | null; permission_ids: string[] }) {
   return api.post<RoleRecord>('/roles', data);
-}
-
-export function updateRole(roleId: string, data: { description?: string | null; permission_ids: string[] }) {
-  return api.put<RoleRecord>(`/roles/${roleId}`, data);
 }
 
 export function assignUserRole(userId: string, role_id: string) {
@@ -250,16 +327,16 @@ export function removeUserRole(userId: string, roleId: string) {
   return api.delete<void>(`/users/${userId}/roles/${roleId}`);
 }
 
-export function listGroups() {
-  return api.get<GroupRecord[]>('/groups');
+export function listGroups(params?: { q?: string; limit?: number }) {
+  const query = new URLSearchParams();
+  if (params?.q) query.set('q', params.q);
+  if (params?.limit !== undefined) query.set('limit', String(params.limit));
+  const qs = query.toString();
+  return api.get<GroupRecord[]>(`/groups${qs ? `?${qs}` : ''}`);
 }
 
 export function createGroup(data: { name: string; description?: string | null; role_ids: string[] }) {
   return api.post<GroupRecord>('/groups', data);
-}
-
-export function updateGroup(groupId: string, data: { description?: string | null; role_ids: string[] }) {
-  return api.put<GroupRecord>(`/groups/${groupId}`, data);
 }
 
 export function addUserToGroup(userId: string, group_id: string) {
@@ -268,6 +345,10 @@ export function addUserToGroup(userId: string, group_id: string) {
 
 export function removeUserFromGroup(userId: string, groupId: string) {
   return api.delete<void>(`/users/${userId}/groups/${groupId}`);
+}
+
+export function createPermission(data: { resource: string; action: string; description?: string | null }) {
+  return api.post<PermissionRecord>('/permissions', data);
 }
 
 export function listPolicies() {
@@ -287,22 +368,6 @@ export function createPolicy(data: {
   return api.post<PolicyRecord>('/policies', data);
 }
 
-export function updatePolicy(
-  policyId: string,
-  data: {
-    name: string;
-    description?: string | null;
-    effect: string;
-    resource: string;
-    action: string;
-    conditions: Record<string, unknown>;
-    row_filter?: string | null;
-    enabled: boolean;
-  },
-) {
-  return api.put<PolicyRecord>(`/policies/${policyId}`, data);
-}
-
 export function deletePolicy(policyId: string) {
   return api.delete<void>(`/policies/${policyId}`);
 }
@@ -313,6 +378,47 @@ export function evaluatePolicy(data: {
   resource_attributes: Record<string, unknown>;
 }) {
   return api.post<PolicyEvaluationResult>('/policies/evaluate', data);
+}
+
+export function listRestrictedViews() {
+  return api.get<RestrictedViewRecord[]>('/restricted-views');
+}
+
+export function createRestrictedView(data: {
+  name: string;
+  description?: string | null;
+  resource: string;
+  action: string;
+  conditions: Record<string, unknown>;
+  row_filter?: string | null;
+  hidden_columns?: string[];
+  allowed_org_ids?: string[];
+  allowed_markings?: string[];
+  consumer_mode_enabled?: boolean;
+  allow_guest_access?: boolean;
+  enabled: boolean;
+}) {
+  return api.post<RestrictedViewRecord>('/restricted-views', data);
+}
+
+export function deleteRestrictedView(viewId: string) {
+  return api.delete<void>(`/restricted-views/${viewId}`);
+}
+
+export function getMfaStatus() {
+  return api.get<MfaStatusResponse>('/auth/mfa');
+}
+
+export function enrollMfa() {
+  return api.post<MfaEnrollmentResponse>('/auth/mfa/enroll', {});
+}
+
+export function verifyMfaSetup(data: { code: string }) {
+  return api.post<{ enabled: boolean }>('/auth/mfa/verify', data);
+}
+
+export function disableMfa(data: { code: string }) {
+  return api.fetch<void>('/auth/mfa', { method: 'DELETE', body: data });
 }
 
 export function listApiKeys() {
@@ -350,30 +456,6 @@ export function createSsoProvider(data: {
   attribute_mapping: Record<string, unknown>;
 }) {
   return api.post<SsoProviderRecord>('/auth/sso/providers', data);
-}
-
-export function updateSsoProvider(
-  providerId: string,
-  data: {
-    slug: string;
-    name: string;
-    provider_type: string;
-    enabled: boolean;
-    client_id?: string | null;
-    client_secret?: string | null;
-    issuer_url?: string | null;
-    authorization_url?: string | null;
-    token_url?: string | null;
-    userinfo_url?: string | null;
-    scopes: string[];
-    saml_metadata_url?: string | null;
-    saml_entity_id?: string | null;
-    saml_sso_url?: string | null;
-    saml_certificate?: string | null;
-    attribute_mapping: Record<string, unknown>;
-  },
-) {
-  return api.put<SsoProviderRecord>(`/auth/sso/providers/${providerId}`, data);
 }
 
 export function deleteSsoProvider(providerId: string) {
