@@ -1,0 +1,172 @@
+# Upstream Helm chart releases for the `dev` environment.
+#
+# Each list entry pairs a remote chart (chart name + repo + version) with
+# a local values file from the `infra/helm/operators/<name>/` tree, which
+# we reach through the multi-source `$values` ref so we never duplicate
+# a values file just to make Argo CD happy.
+#
+# Sync waves:
+#   0  — operators (CRDs first, watched by infra layer)
+#   5  — kite dashboard (no operator dependency)
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: openfoundry-upstream-dev
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+
+  syncPolicy:
+    preserveResourcesOnDeletion: false
+
+  generators:
+    - list:
+        elements:
+          - name: cert-manager
+            namespace: cert-manager
+            wave: "0"
+            chart: cert-manager
+            chartRepo: https://charts.jetstack.io
+            chartVersion: v1.20.2
+            valuesPath: infra/helm/operators/cert-manager/values.yaml
+            extraValuesPaths: []
+
+          - name: cnpg
+            namespace: cnpg-system
+            wave: "0"
+            chart: cloudnative-pg
+            chartRepo: https://cloudnative-pg.github.io/charts
+            chartVersion: "0.28.0"
+            valuesPath: infra/helm/operators/cnpg/values.yaml
+            extraValuesPaths: []
+
+          - name: k8ssandra-operator
+            namespace: k8ssandra-operator
+            wave: "0"
+            chart: k8ssandra-operator
+            chartRepo: https://helm.k8ssandra.io/stable
+            chartVersion: "1.32.0"
+            valuesPath: infra/helm/operators/k8ssandra/values.yaml
+            extraValuesPaths: []
+
+          - name: strimzi-operator
+            namespace: kafka
+            wave: "0"
+            chart: strimzi-kafka-operator
+            chartRepo: https://strimzi.io/charts
+            chartVersion: "1.0.0"
+            valuesPath: infra/helm/operators/strimzi/values.yaml
+            extraValuesPaths: []
+
+          # kube-prometheus-stack — Prometheus + Alertmanager + Grafana
+          # + node-exporter + kube-state-metrics + the
+          # `monitoring.coreos.com/v1` CRDs every ServiceMonitor /
+          # PrometheusRule in the repo depends on. Wave 0 so it lands
+          # before the in-tree `observability` chart that ships the
+          # PrometheusRule CRs (wave 10).
+          - name: kube-prometheus-stack
+            namespace: observability
+            wave: "0"
+            chart: kube-prometheus-stack
+            chartRepo: https://prometheus-community.github.io/helm-charts
+            chartVersion: "65.5.0"
+            valuesPath: infra/helm/operators/kube-prometheus-stack/values.yaml
+            extraValuesPaths:
+              - infra/helm/operators/kube-prometheus-stack/values-dev.yaml
+
+          # Loki — central log store. SingleBinary on filesystem in dev
+          # (see `infra/helm/operators/loki/values-dev.yaml`).
+          - name: loki
+            namespace: observability
+            wave: "1"
+            chart: loki
+            chartRepo: https://grafana.github.io/helm-charts
+            chartVersion: "6.16.0"
+            valuesPath: infra/helm/operators/loki/values.yaml
+            extraValuesPaths:
+              - infra/helm/operators/loki/values-dev.yaml
+
+          # Promtail — DaemonSet shipping container logs into Loki.
+          - name: promtail
+            namespace: observability
+            wave: "2"
+            chart: promtail
+            chartRepo: https://grafana.github.io/helm-charts
+            chartVersion: "6.16.6"
+            valuesPath: infra/helm/operators/promtail/values.yaml
+            extraValuesPaths:
+              - infra/helm/operators/promtail/values-dev.yaml
+
+          # Tempo — distributed-trace store. Filesystem backend in dev.
+          - name: tempo
+            namespace: observability
+            wave: "1"
+            chart: tempo
+            chartRepo: https://grafana.github.io/helm-charts
+            chartVersion: "1.24.4"
+            valuesPath: infra/helm/operators/tempo/values.yaml
+            extraValuesPaths:
+              - infra/helm/operators/tempo/values-dev.yaml
+
+          # OpenTelemetry Collector — OTLP fan-out to Tempo + spanmetrics.
+          - name: otel-collector
+            namespace: observability
+            wave: "2"
+            chart: opentelemetry-collector
+            chartRepo: https://open-telemetry.github.io/opentelemetry-helm-charts
+            chartVersion: "0.108.0"
+            valuesPath: infra/helm/operators/otel-collector/values.yaml
+            extraValuesPaths:
+              - infra/helm/operators/otel-collector/values-dev.yaml
+
+          - name: kite
+            namespace: kite
+            wave: "5"
+            chart: kite
+            chartRepo: https://kite-org.github.io/kite/
+            chartVersion: "0.11.0"
+            valuesPath: infra/helm/infra/kite/values.yaml
+            extraValuesPaths: []
+
+  template:
+    metadata:
+      name: '{{ .name }}'
+      namespace: argocd
+      annotations:
+        argocd.argoproj.io/sync-wave: '{{ .wave }}'
+      finalizers:
+        - resources-finalizer.argocd.argoproj.io
+    spec:
+      project: openfoundry
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: '{{ .namespace }}'
+      sources:
+        - chart: '{{ .chart }}'
+          repoURL: '{{ .chartRepo }}'
+          targetRevision: '{{ .chartVersion }}'
+          helm:
+            releaseName: '{{ .name }}'
+            valueFiles:
+              - $values/{{ .valuesPath }}
+              {{- range .extraValuesPaths }}
+              - $values/{{ . }}
+              {{- end }}
+        - repoURL: https://github.com/DioCrafts/OpenFoundry.git
+          targetRevision: main
+          ref: values
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true
+          - ServerSideApply=true
+          - ApplyOutOfSyncOnly=true
+        retry:
+          limit: 5
+          backoff:
+            duration: 30s
+            factor: 2
+            maxDuration: 10m

@@ -7,7 +7,7 @@ export interface ListResponse<T> {
 export type ClassificationLevel = 'public' | 'confidential' | 'pii';
 export type AuditEventStatus = 'success' | 'failure' | 'denied';
 export type AuditSeverity = 'low' | 'medium' | 'high' | 'critical';
-export type ComplianceStandard = 'soc2' | 'iso27001' | 'hipaa';
+export type ComplianceStandard = 'soc2' | 'iso27001' | 'hipaa' | 'gdpr' | 'itar';
 
 export interface AuditEvent {
 	id: string;
@@ -122,6 +122,76 @@ export interface ComplianceReport {
 	expires_at: string;
 }
 
+export interface GovernanceTemplatePolicy {
+	name: string;
+	description: string;
+	scope: string;
+	classification: ClassificationLevel;
+	retention_days: number;
+	legal_hold: boolean;
+	purge_mode: string;
+	rules: string[];
+}
+
+export interface GovernanceTemplate {
+	slug: string;
+	name: string;
+	summary: string;
+	standards: string[];
+	default_report_standard: ComplianceStandard;
+	checkpoint_prompts: string[];
+	sds_remediations: string[];
+	policies: GovernanceTemplatePolicy[];
+}
+
+export interface GovernanceTemplateApplication {
+	id: string;
+	template_slug: string;
+	template_name: string;
+	scope: string;
+	standards: string[];
+	policy_names: string[];
+	checkpoint_prompts: string[];
+	sds_remediations: string[];
+	default_report_standard: ComplianceStandard;
+	applied_by: string;
+	applied_at: string;
+	updated_at: string;
+}
+
+export interface CompliancePostureStandard {
+	standard: ComplianceStandard;
+	template_available: boolean;
+	applied_scope_count: number;
+	active_policy_count: number;
+	latest_report_status: string | null;
+	latest_report_generated_at: string | null;
+	coverage_score: number;
+	checkpoint_prompt_count: number;
+	sds_remediation_count: number;
+	evidence_summary: string;
+}
+
+export interface CompliancePostureOverview {
+	standards: CompliancePostureStandard[];
+	supported_capabilities: string[];
+	active_template_application_count: number;
+	active_legal_hold_policy_count: number;
+}
+
+export interface SensitiveDataFinding {
+	kind: string;
+	redacted: string;
+	value: string;
+	match_count: number;
+}
+
+export interface SensitiveDataScanResponse {
+	risk_score: number;
+	findings: SensitiveDataFinding[];
+	redacted_content: string;
+}
+
 export interface GdprExportPayload {
 	subject_id: string;
 	generated_at: string;
@@ -149,11 +219,19 @@ export function listEvents(filters?: {
 	source_service?: string;
 	subject_id?: string;
 	classification?: string;
+	/**
+	 * Pre-applied resource RID filter — used by the per-resource
+	 * Activity panels (Media-set / Dataset detail pages) to scope the
+	 * global audit log to a single subject. Matches `event.resource_id`
+	 * exactly.
+	 */
+	resource_id?: string;
 }) {
 	const search = new URLSearchParams();
 	if (filters?.source_service) search.set('source_service', filters.source_service);
 	if (filters?.subject_id) search.set('subject_id', filters.subject_id);
 	if (filters?.classification) search.set('classification', filters.classification);
+	if (filters?.resource_id) search.set('resource_id', filters.resource_id);
 	const query = search.toString();
 	return api.get<EventListResponse>(`/audit/events${query ? `?${query}` : ''}`);
 }
@@ -227,6 +305,28 @@ export function updatePolicy(
 	return api.patch<AuditPolicy>(`/audit/policies/${id}`, body);
 }
 
+export function listGovernanceTemplates() {
+	return api.get<GovernanceTemplate[]>('/audit/governance/templates');
+}
+
+export function applyGovernanceTemplate(
+	slug: string,
+	body: {
+		scope?: string;
+		updated_by: string;
+	},
+) {
+	return api.post<ListResponse<AuditPolicy>>(`/audit/governance/templates/${slug}/apply`, body);
+}
+
+export function listGovernanceApplications() {
+	return api.get<ListResponse<GovernanceTemplateApplication>>('/audit/governance/applications');
+}
+
+export function getCompliancePosture() {
+	return api.get<CompliancePostureOverview>('/audit/compliance/posture');
+}
+
 export function listReports() {
 	return api.get<ListResponse<ComplianceReport>>('/audit/reports');
 }
@@ -239,6 +339,10 @@ export function generateReport(body: {
 	window_end: string;
 }) {
 	return api.post<ComplianceReport>('/audit/reports/generate', body);
+}
+
+export function scanSensitiveData(body: { content: string; redact?: boolean }) {
+	return api.post<SensitiveDataScanResponse>('/audit/sds/scan', body);
 }
 
 export function exportSubjectData(body: { subject_id: string; portable_format?: string }) {

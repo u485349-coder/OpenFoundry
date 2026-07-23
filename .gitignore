@@ -22,9 +22,18 @@ Thumbs.db
 
 # Rust
 target/
+target-*/
 **/*.rs.bk
 *.profraw
 *.profdata
+*.profraw.zst
+llvm-cov-target/
+lcov.info
+cobertura.xml
+
+# Python (tooling under /tools)
+__pycache__/
+*.py[cod]
 
 # Node / SvelteKit
 node_modules/
@@ -57,6 +66,7 @@ override.tf.json
 # Benchmarks and local runtime output
 benchmarks/results/*
 !benchmarks/results/.gitkeep
+.openfoundry/
 tmp/
 temp/
 .cache/
@@ -70,3 +80,10 @@ temp/
 # - apps/web/static/generated/openapi/openfoundry.json
 # - apps/web/static/generated/terraform/openfoundry-provider.json
 # - infra/terraform/providers/openfoundry/provider.schema.json
+
+# Local imported docs snapshot
+docs_original_palantir_foundry/
+
+# ArgoCD: real Slack creds (only the .example.yaml is checked in)
+infra/argocd/notifications/slack-secret.yaml
+/capabilities-snapshot
