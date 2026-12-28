@@ -1,0 +1,160 @@
+# Upstream Helm chart releases for the `prod` environment.
+# See infra/argocd/apps/dev/00-upstream-charts.yaml for the structural
+# explanation. Prod adds rook-ceph + flink operators.
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: openfoundry-upstream-prod
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+
+  generators:
+    - list:
+        elements:
+          - name: cert-manager
+            namespace: cert-manager
+            wave: "0"
+            chart: cert-manager
+            chartRepo: https://charts.jetstack.io
+            chartVersion: v1.20.2
+            valuesPath: infra/helm/operators/cert-manager/values.yaml
+
+          - name: cnpg
+            namespace: cnpg-system
+            wave: "0"
+            chart: cloudnative-pg
+            chartRepo: https://cloudnative-pg.github.io/charts
+            chartVersion: "0.28.0"
+            valuesPath: infra/helm/operators/cnpg/values.yaml
+
+          - name: k8ssandra-operator
+            namespace: k8ssandra-operator
+            wave: "0"
+            chart: k8ssandra-operator
+            chartRepo: https://helm.k8ssandra.io/stable
+            chartVersion: "1.32.0"
+            valuesPath: infra/helm/operators/k8ssandra/values.yaml
+
+          - name: strimzi-operator
+            namespace: kafka
+            wave: "0"
+            chart: strimzi-kafka-operator
+            chartRepo: https://strimzi.io/charts
+            chartVersion: "1.0.0"
+            valuesPath: infra/helm/operators/strimzi/values.yaml
+
+          - name: rook-ceph-operator
+            namespace: rook-ceph
+            wave: "0"
+            chart: rook-ceph
+            chartRepo: https://charts.rook.io/release
+            chartVersion: v1.16.4
+            valuesPath: infra/helm/operators/rook-ceph/values.yaml
+
+          - name: flink-operator
+            namespace: flink
+            wave: "0"
+            chart: flink-kubernetes-operator
+            chartRepo: https://downloads.apache.org/flink/flink-kubernetes-operator-1.13.0/
+            chartVersion: "1.13.0"
+            valuesPath: infra/helm/operators/flink/values.yaml
+
+          # kube-prometheus-stack — Prometheus + Alertmanager + Grafana
+          # + node-exporter + kube-state-metrics + the
+          # `monitoring.coreos.com/v1` CRDs every ServiceMonitor /
+          # PrometheusRule in the repo depends on. See
+          # `infra/helm/operators/kube-prometheus-stack/values.yaml`
+          # for the discovery / retention / remoteWrite-to-Mimir wiring.
+          - name: kube-prometheus-stack
+            namespace: observability
+            wave: "0"
+            chart: kube-prometheus-stack
+            chartRepo: https://prometheus-community.github.io/helm-charts
+            chartVersion: "65.5.0"
+            valuesPath: infra/helm/operators/kube-prometheus-stack/values.yaml
+
+          # Loki + Promtail — central log aggregation. See
+          # `infra/helm/operators/loki/values.yaml` for the
+          # SimpleScalable topology and S3 backend rationale.
+          - name: loki
+            namespace: observability
+            wave: "1"
+            chart: loki
+            chartRepo: https://grafana.github.io/helm-charts
+            chartVersion: "6.16.0"
+            valuesPath: infra/helm/operators/loki/values.yaml
+
+          - name: promtail
+            namespace: observability
+            wave: "2"
+            chart: promtail
+            chartRepo: https://grafana.github.io/helm-charts
+            chartVersion: "6.16.6"
+            valuesPath: infra/helm/operators/promtail/values.yaml
+
+          # Tempo + OTel Collector — distributed tracing pillar. See
+          # `infra/helm/operators/{tempo,otel-collector}/values.yaml`.
+          - name: tempo
+            namespace: observability
+            wave: "1"
+            chart: tempo
+            chartRepo: https://grafana.github.io/helm-charts
+            chartVersion: "1.24.4"
+            valuesPath: infra/helm/operators/tempo/values.yaml
+
+          - name: otel-collector
+            namespace: observability
+            wave: "2"
+            chart: opentelemetry-collector
+            chartRepo: https://open-telemetry.github.io/opentelemetry-helm-charts
+            chartVersion: "0.108.0"
+            valuesPath: infra/helm/operators/otel-collector/values.yaml
+
+          - name: kite
+            namespace: kite
+            wave: "5"
+            chart: kite
+            chartRepo: https://kite-org.github.io/kite/
+            chartVersion: "0.11.0"
+            valuesPath: infra/helm/infra/kite/values.yaml
+
+  template:
+    metadata:
+      name: '{{ .name }}'
+      namespace: argocd
+      annotations:
+        argocd.argoproj.io/sync-wave: '{{ .wave }}'
+      finalizers:
+        - resources-finalizer.argocd.argoproj.io
+    spec:
+      project: openfoundry
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: '{{ .namespace }}'
+      sources:
+        - chart: '{{ .chart }}'
+          repoURL: '{{ .chartRepo }}'
+          targetRevision: '{{ .chartVersion }}'
+          helm:
+            releaseName: '{{ .name }}'
+            valueFiles:
+              - $values/{{ .valuesPath }}
+        - repoURL: https://github.com/DioCrafts/OpenFoundry.git
+          targetRevision: main
+          ref: values
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true
+          - ServerSideApply=true
+          - ApplyOutOfSyncOnly=true
+        retry:
+          limit: 5
+          backoff:
+            duration: 30s
+            factor: 2
+            maxDuration: 10m
